@@ -2,16 +2,16 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { apiRequest } from '@/lib/api';
-import {Eye,EyeOff,Lock,Mail,AlertCircle,Shield,BookOpen} from 'lucide-react';
+import {Eye,EyeOff,Lock,Mail,AlertCircle,Shield,BookOpen,ShieldCheck} from 'lucide-react';
 
 export default function LoginPage(){
   const router = useRouter();
-  const [role, setRole] = useState<'admin' | 'teacher'>('admin');
+  const [role, setRole] = useState<'admin' | 'teacher' | 'super_admin'>('admin');
   const [showPass, setShowPass] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [remember, setRemember] = useState(false);
-  const [form, setForm] = useState({email:'',password:''});
+  const [form, setForm] = useState({email:'',password:'',schoolId:''});
   
   const handleLogin = async ()=>{
     if (!form.email.trim()){
@@ -25,15 +25,21 @@ export default function LoginPage(){
     setLoading(true);
     setError('');
     try {
-      const data = await apiRequest<{ token?: string; user?: unknown }>('/auth/login', {
-        method: 'POST',
-        body: JSON.stringify({
-          email: form.email.trim(),
-          password: form.password,
-          role,
-        }),
-      })
-      if (!data?.token){
+      const authData = role === 'super_admin'
+        ? await apiRequest<{ token?:string; user?:{role?:string} }>('/auth/super-admin/login',{
+            method: 'POST',
+            body: JSON.stringify({ email:form.email.trim(),password:form.password }),
+          })
+        : await apiRequest<{ token?: string; user?: {role?:string} }>('/auth/login', {
+            method: 'POST',
+            body: JSON.stringify({
+              email: form.email.trim(),
+              password: form.password,
+              role,
+              ...(form.schoolId.trim() ? { schoolId:form.schoolId.trim() } : {}),
+            }),
+          })
+      if (!authData?.token){
         throw new Error('No token received. Please try again.');
       }
       const storage = remember ? localStorage : sessionStorage;
@@ -42,12 +48,13 @@ export default function LoginPage(){
           store.removeItem(key);
         }
       }
-      storage.setItem('token',data.token);
-      storage.setItem('accountRole',role);
-      if (data?.user){
-        storage.setItem('user',JSON.stringify(data.user));
+      storage.setItem('token',authData.token);
+      const accountRole = authData.user?.role ?? role
+      storage.setItem('accountRole',accountRole);
+      if (authData?.user){
+        storage.setItem('user',JSON.stringify(authData.user));
       }
-      router.push('/dashboard');
+      router.push(accountRole === 'super_admin' ? '/super-admin' : '/dashboard');
     } catch (err:any){
       if (err.name === 'TypeError'){
         setError('Cannot reach the server. Check your internet connection.');
@@ -70,7 +77,7 @@ export default function LoginPage(){
           <p style={styles.appSub}>AR Public school</p>
         </div>
         <div style={styles.roleRow}>
-          {(['admin', 'teacher'] as const).map((r)=>(
+          {(['admin', 'teacher', 'super_admin'] as const).map((r)=>(
             <button
               key={r}
               type="button"
@@ -80,8 +87,8 @@ export default function LoginPage(){
                 ...(role === r ? styles.roleBtnActive :{}),
               }}
             >
-              {r === 'admin' ? <Shield size={14} /> : <BookOpen size={14}/>}
-              {r === 'admin' ? 'Admin' : 'Teacher'}
+              {r === 'admin' ? <Shield size={14} /> : r === 'teacher' ? <BookOpen size={14}/> : <ShieldCheck size={14}/>}
+              {r === 'admin' ? 'Admin' : r === 'teacher' ? 'Teacher' : 'Super Admin'}
             </button>
           ))}
         </div>
@@ -97,7 +104,7 @@ export default function LoginPage(){
             <Mail size={15} style={styles.inputIcon}/>
             <input
               type="email"
-              placeholder={role === 'admin' ? 'admin@school.edu' : 'teacher@school.edu'}
+              placeholder={role === 'admin' ? 'admin@school.edu' : role === 'teacher' ? 'teacher@school.edu' : 'superadmin@edumanage.com'}
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value})}
               onKeyDown={handleKeyDown}
@@ -106,6 +113,20 @@ export default function LoginPage(){
               required
             />
           </div>
+          {role !== 'super_admin' && (
+            <div style={styles.field}>
+              <label style={styles.label}>School ID</label>
+              <input
+                type="text"
+                placeholder="e.g. SCHOOL_001"
+                value={form.schoolId}
+                onChange={(e) => setForm({...form,schoolId:e.target.value.toUpperCase()})}
+                onKeyDown={handleKeyDown}
+                style={{...styles.input,paddingLeft:12}}
+                autoComplete="organization"
+              />
+            </div>
+          )}
         </div>
         <div style={styles.field}>
           <label style={styles.label}>Password</label>
@@ -159,7 +180,7 @@ export default function LoginPage(){
               Signing in…
             </>
           ) : (
-            `Sign in as ${role === 'admin' ? 'Admin' : 'Teacher'}`
+            `Sign in as ${role === 'admin' ? 'Admin' : role === 'teacher' ? 'Teacher' : 'Super Admin'}`
           )}
         </button>
 
@@ -214,7 +235,7 @@ const styles: Record<string, React.CSSProperties> = {
   },
   roleRow: {
     display: 'grid',
-    gridTemplateColumns: '1fr 1fr',
+    gridTemplateColumns: 'repeat(3,minmax(0,1fr))',
     gap: 8,
     marginBottom: '1.5rem',
     background: '#f1f5f9',
@@ -222,10 +243,10 @@ const styles: Record<string, React.CSSProperties> = {
     padding: 4,
   },
   roleBtn: {
-    padding: '9px 12px',
+    padding: '9px 5px',
     border: 'none',
     borderRadius: 9,
-    fontSize: 13,
+    fontSize: 11,
     fontWeight: 500,
     cursor: 'pointer',
     background: 'transparent',
