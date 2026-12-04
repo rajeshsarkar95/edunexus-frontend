@@ -204,6 +204,8 @@ export default function Sidebar() {
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({})
   const [studentBadge, setStudentBadge] = useState('…')
   const [accountRole,setAccountRole] = useState<string | null>(null)
+  const [schoolName, setSchoolName] = useState('School')
+  const [schoolType, setSchoolType] = useState('School workspace')
   useEffect(() => {
     if (getStoredRole() === 'teacher') {
       setStudentBadge('')
@@ -213,7 +215,44 @@ export default function Sidebar() {
       .then(({ data }) => { if (typeof data?.total === 'number') setStudentBadge(String(data.total)) })
       .catch(() => setStudentBadge('!'))
   }, [])
-  useEffect(() => { setAccountRole(getStoredRole()) }, [])
+  useEffect(() => {
+    const role = getStoredRole()
+    setAccountRole(role)
+
+    for (const storage of [window.localStorage, window.sessionStorage]) {
+      const savedUser = storage.getItem('user')
+      if (!savedUser) continue
+      try {
+        const user: unknown = JSON.parse(savedUser)
+        if (typeof user !== 'object' || user === null) continue
+        const cached = user as { schoolName?: unknown }
+        if (typeof cached.schoolName === 'string' && cached.schoolName.trim()) {
+          setSchoolName(cached.schoolName.trim())
+          break
+        }
+      } catch {
+        continue
+      }
+    }
+
+    if (role !== 'admin' && role !== 'teacher') return
+    let active = true
+    apiRequest<{ data?: { name?: string; schoolType?: string } }>('/school/profile')
+      .then(({ data }) => {
+        if (!active) return
+        if (typeof data?.name === 'string' && data.name.trim()) {
+          setSchoolName(data.name.trim())
+        }
+        if (typeof data?.schoolType === 'string' && data.schoolType.trim()) {
+          setSchoolType(data.schoolType.trim())
+        }
+      })
+      .catch((error: unknown) => {
+        console.error('Unable to load the current school profile for the sidebar.', error)
+      })
+
+    return () => { active = false }
+  }, [])
   useEffect(() => {
     const toOpen: Record<string, boolean> = {}
     NAV.forEach(section => {
@@ -235,8 +274,8 @@ export default function Sidebar() {
       <div className="sidebar-v2-logo">
         <div className="logo-icon">🏫</div>
         <div className="logo-text">
-          <h2>AR Public school</h2>
-          <span>Public school</span>
+          <h2>{schoolName}</h2>
+          <span>{schoolType}</span>
         </div>
       </div>
       <nav className="sidebar-v2-nav">
