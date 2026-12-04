@@ -1,6 +1,6 @@
 const configuredApiUrl =
   process.env.NEXT_PUBLIC_API_URL?.trim() ||
-  "https://edumanagebackend-1.onrender.com";
+  "https://edunexus-backend-cyrt.onrender.com";
 
 export const API_BASE_URL = `${configuredApiUrl
   .replace(/\/+$/, "")

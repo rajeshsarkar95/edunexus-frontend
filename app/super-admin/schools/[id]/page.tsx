@@ -1,6 +1,6 @@
 'use client';
 
-import { ChangeEvent, FormEvent, useCallback, useEffect, useState } from 'react';
+import { ChangeEvent,FormEvent,useCallback,useEffect,useState} from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { apiRequest } from '@/lib/api';
@@ -12,6 +12,7 @@ type School = {
   website?: string; principalName?: string; schoolType?: string; board?: string; status: string;
   createdAt: string; counts?: { students: number; teachers: number; parents: number; classes: number };
 };
+
 type Administrator = { _id: string; name: string; email: string; phone?: string; isActive: boolean };
 type SchoolFields = Pick<School, 'name' | 'email' | 'phone' | 'address' | 'city' | 'state' | 'country' | 'postalCode' | 'website' | 'principalName' | 'schoolType' | 'board'>;
 const fields: { key: keyof SchoolFields; label: string; type?: string }[] = [
@@ -36,7 +37,7 @@ export default function SchoolDetailsPage() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
 
-  const load = useCallback(async () => {
+  const load = useCallback(async () =>{
     setLoading(true);
     setError('');
     try {

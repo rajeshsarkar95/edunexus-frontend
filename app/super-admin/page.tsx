@@ -42,7 +42,7 @@ function statusStyle(status: string) {
   return 'bg-slate-100 text-slate-600';
 }
 
-export default function SuperAdminDashboard() {
+export default function SuperAdminDashboard(){
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [schools, setSchools] = useState<SchoolItem[]>([]);
   const [error, setError] = useState('');
@@ -79,7 +79,6 @@ export default function SuperAdminDashboard() {
       </div>
 
       {error && <div role="alert" className="mb-5 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</div>}
-
       <section aria-label="Platform statistics" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {statCards.map(({ key, label, icon: Icon, color }) => (
           <article key={key} className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -91,7 +90,6 @@ export default function SuperAdminDashboard() {
           </article>
         ))}
       </section>
-
       <section className="mt-8 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
         <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4 sm:px-6">
           <div>

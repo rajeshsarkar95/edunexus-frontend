@@ -3,10 +3,7 @@ import type { AdmissionFormValues, FileMeta } from "./schema";
 import type { Application } from "./types";
 import { API_BASE_URL } from "@/lib/api";
 
-export const API_URL = (
-  process.env.NEXT_PUBLIC_ADMISSION_API_URL ??
-  `${API_BASE_URL}/admissions`
-).replace(/\/+$/, "");
+export const API_URL = `${API_BASE_URL}/admissions`;
 
 const API_ORIGIN = (() => {
   try {

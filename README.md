@@ -17,7 +17,7 @@ A school management demo with a modern dashboard, CRUD screens and simulated SMS
 ---
 
 > [!IMPORTANT]
-> **Demo, not production-ready.** Login accepts any credentials, data is stored only in your browser, and no SMS is delivered. Do not enter real student or parent data.
+> **Development setup.** Configure a non-production backend and use test data. SMS features marked simulated do not deliver messages.
 
 ---
 
@@ -57,7 +57,9 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Choose **Admin** or **Teacher** and sign in with any email and password.
+Copy `.env.example` to `.env.local` (or set `NEXT_PUBLIC_API_URL` in your frontend deployment environment) and point it to your backend API. The default is `https://edunexus-backend-cyrt.onrender.com/api/v1`.
+
+Open [http://localhost:3000](http://localhost:3000) and sign in with an account configured on the backend.
 
 Teachers do not see the Teachers, Fees or Settings pages.
 

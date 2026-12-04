@@ -1,11 +1,4 @@
-const API_ORIGIN =
-    process.env.NEXT_PUBLIC_API_URL?.trim() ||
-    "https://edumanagebackend-1.onrender.com";
-const ORIGIN = API_ORIGIN
-    .replace(/\/+$/, "")
-    .replace(/\/api(?:\/v1)?$/i, "");
-
-const BASE_URL = `${ORIGIN}/api/v1`;
+import { API_BASE_URL } from "@/lib/api";
 
 const TOKEN_KEYS = ["token", "accessToken", "authToken"];
 const OBJECT_KEYS = ["user", "auth"];
@@ -87,7 +80,7 @@ async function send(
     const token = getToken();
     if (token) headers.set("Authorization", `Bearer ${token}`);
     try {
-        const response = await fetch(`${BASE_URL}${path}`, {
+        const response = await fetch(`${API_BASE_URL}${path}`, {
             ...init,
             headers,
             cache: "no-store",
